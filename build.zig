@@ -67,7 +67,12 @@ pub fn build(b: *std.Build) void {
     // reach zig's compiler rt; bundling it resolves the soft float and
     // 128-bit helpers std.json needs.
     api.bundle_compiler_rt = true;
-    b.installArtifact(api);
+    const install_api = b.addInstallArtifact(api, .{});
+    b.getInstallStep().dependOn(&install_api.step);
+    // The iced shell's build.rs needs only this archive; building the GUI
+    // would require SDL and imgui sources that a Rust-only checkout lacks.
+    const install_api_step = b.step("install-api", "Install only the C ABI static library");
+    install_api_step.dependOn(&install_api.step);
 
     const imgui = b.addLibrary(.{
         .linkage = .static,

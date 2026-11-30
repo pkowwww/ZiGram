@@ -29,14 +29,17 @@ fn main() {
     println!("cargo:rustc-link-lib=dylib=dl");
 }
 
-/// Runs `zig build` in the repository root so the archive is fresh.
+/// Runs `zig build install-api` in the repository root so the archive is
+/// fresh. The `install-api` step builds only `libzigram_core.a`, not the
+/// SDL/ImGui GUI, so a Rust-only checkout does not need those sources.
 fn build_zig(repo: &Path) {
     let status = Command::new("zig")
         .arg("build")
+        .arg("install-api")
         .current_dir(repo)
         .status()
         .expect("`zig` must be on PATH to build zigram_core");
     if !status.success() {
-        panic!("`zig build` failed with {status}");
+        panic!("`zig build install-api` failed with {status}");
     }
 }
