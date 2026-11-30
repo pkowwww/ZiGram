@@ -14,12 +14,14 @@ use iced_shell::Core;
 fn main() -> iced::Result {
     let core = Arc::new(start_core());
     // The poll stream is handed to the app exactly once, so a hypothetical
-    // second boot can never start a second poll thread.
-    let bridge = Arc::new(Mutex::new(Some(poller::start(Arc::clone(&core)))));
+    // second boot can never start a second poll thread. The bridge stays
+    // here: it must outlive the ui and stop the thread explicitly.
+    let (mut bridge, events) = poller::start(Arc::clone(&core));
+    let events = Mutex::new(Some(events));
 
-    iced::application(
+    let result = iced::application(
         move || {
-            let task = match bridge.lock().unwrap().take() {
+            let task = match events.lock().unwrap().take() {
                 Some(receiver) => iced::Task::stream(receiver),
                 None => iced::Task::none(),
             };
@@ -30,7 +32,12 @@ fn main() -> iced::Result {
     )
     .title("ziGram · iced S2 login")
     .window_size((760.0, 520.0))
-    .run()
+    .run();
+    // `run` has torn the ui down, so nothing polls or sends any more:
+    // join the poll thread, then let the last `Arc<Core>` drop and
+    // `zigram_stop` run without racing `zigram_poll_event`.
+    bridge.stop();
+    result
 }
 
 /// Starts the core; credentials are read by zig from `config.zon`.
