@@ -63,3 +63,37 @@ jobs:
         run: |
           bash scripts/fetch-tdlib.sh
           ./zig-out/bin/zigram-cli version
+
+  iced:
+    name: Iced shell (Rust)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Zig
+        uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      # build.rs compiles libzigram_core.a with zig; the integration tests
+      # dlopen vendor/tdlib/libtdjson.so at runtime.
+      - name: Fetch TDLib
+        run: bash scripts/fetch-tdlib.sh
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: iced-shell
+
+      - name: Check formatting
+        run: cargo fmt --manifest-path iced-shell/Cargo.toml --check
+
+      - name: Build and test
+        run: cargo test --manifest-path iced-shell/Cargo.toml
+
+      - name: Clippy
+        run: cargo clippy --manifest-path iced-shell/Cargo.toml --all-targets -- -D warnings
