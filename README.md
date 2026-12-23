@@ -32,7 +32,7 @@ never commit or share your api credentials.
 
 ## releases
 
-every [release](https://github.com/Pivozavr7/ZiGram/releases) has a linux x86_64 tarball with
+every [release](https://github.com/pkowwww/ZiGram/releases) has a linux x86_64 tarball with
 `zigram-gui`, `zigram-cli` and `libtdjson.so` — no building needed.
 
 ## license
