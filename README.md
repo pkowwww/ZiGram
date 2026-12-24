@@ -1,5 +1,7 @@
 # zigram
 
+![ci](https://github.com/pkowwww/ZiGram/actions/workflows/ci.yml/badge.svg) ![release](https://github.com/pkowwww/ZiGram/actions/workflows/release.yml/badge.svg)
+
 a fast, native, hackable telegram client written in zig. dear imgui + sdl3 gpu, tdlib for the protocol.
 linux (wayland + x11), pre-alpha.
 
